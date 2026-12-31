@@ -1,0 +1,10 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {membershipExpiry,normalizeReference} from "../lib/domain.mjs";
+const now=1700000000000;
+test("new membership uses exact duration",()=>assert.equal(membershipExpiry(undefined,"plus",30,now),now+30*86400000));
+test("same plan extends paid remaining time",()=>assert.equal(membershipExpiry({status:"active",plan:"plus",expiresAtMs:now+86400000},"plus",30,now),now+31*86400000));
+test("different active plan cannot be overwritten",()=>assert.throws(()=>membershipExpiry({status:"active",plan:"plus",expiresAtMs:now+86400000},"premium",30,now)));
+test("expired membership starts now",()=>assert.equal(membershipExpiry({status:"active",plan:"plus",expiresAtMs:now-1},"premium",30,now),now+30*86400000));
+test("reject bad plans or duration",()=>{assert.throws(()=>membershipExpiry(null,"bogus",30,now));assert.throws(()=>membershipExpiry(null,"plus",-1,now));});
+test("duplicate reference normalization",()=>assert.equal(normalizeReference(" ab-123 "),"AB123"));
